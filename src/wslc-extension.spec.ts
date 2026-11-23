@@ -18,6 +18,7 @@
 
 import type { ExtensionContext, TelemetryLogger } from '@podman-desktop/api';
 import { env } from '@podman-desktop/api';
+import { Container } from 'inversify';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { InversifyBinding } from '/@/inject/inversify-binding';
 import { WslcExtension } from './wslc-extension';
@@ -56,10 +57,11 @@ beforeEach(() => {
   };
   vi.mocked(env).isWindows = true;
   vi.mocked(env.createTelemetryLogger).mockReturnValue(telemetryLogger);
+  vi.mocked(InversifyBinding.prototype.init).mockResolvedValue(new Container());
 });
 
 describe('WslcExtension', () => {
-  test('initializes bindings and reports activation on Windows', async () => {
+  test('registers the provider and reports activation on Windows', async () => {
     const extension = new WslcExtension(extensionContext);
 
     await extension.activate();
@@ -86,6 +88,7 @@ describe('WslcExtension', () => {
     expect(console.warn).toHaveBeenCalledWith('WSL Containers extension not started: can only be activated on Windows');
     expect(env.createTelemetryLogger).not.toHaveBeenCalled();
     expect(InversifyBinding).not.toHaveBeenCalled();
+    expect(InversifyBinding.prototype.init).not.toHaveBeenCalled();
   });
 
   test('disposes bindings when the extension is deactivated', async () => {

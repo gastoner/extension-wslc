@@ -18,7 +18,8 @@
 
 import type { ExtensionContext, TelemetryLogger } from '@podman-desktop/api';
 import { Container } from 'inversify';
-import { ExtensionContextSymbol, TelemetryLoggerSymbol } from './symbol';
+import { managersModule } from '/@/manager/manager-module';
+import { ExtensionContextSymbol, StartupSymbol, TelemetryLoggerSymbol } from './symbol';
 
 export class InversifyBinding {
   #container: Container | undefined;
@@ -34,6 +35,8 @@ export class InversifyBinding {
     this.#container = new Container();
     this.#container.bind(ExtensionContextSymbol).toConstantValue(this.#extensionContext);
     this.#container.bind(TelemetryLoggerSymbol).toConstantValue(this.#telemetryLogger);
+    await this.#container.loadAsync(managersModule);
+    await this.#container.getAllAsync(StartupSymbol);
     return this.#container;
   }
 
