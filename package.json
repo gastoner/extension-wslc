@@ -12,6 +12,10 @@
     "node": ">=24.0.0",
     "podman-desktop": ">=1.30.0"
   },
+  "targetPlatforms": [
+    "windows/amd64",
+    "windows/arm64"
+  ],
   "main": "./dist/extension.cjs",
   "scripts": {
     "build": "vite build",
